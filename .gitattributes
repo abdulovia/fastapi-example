@@ -1,0 +1,19 @@
+# Normalize line endings to LF in the repo (Windows authoring, Linux runtime).
+* text=auto eol=lf
+
+*.py    text eol=lf
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.md    text eol=lf
+Makefile text eol=lf
+Dockerfile text eol=lf
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pt   binary
+*.onnx binary
