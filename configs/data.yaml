@@ -1,0 +1,61 @@
+# Dataset configuration for AutoInspect AI (epic E1).
+# Taxonomy follows CarDD's six damage categories. Source identifiers are real
+# Kaggle slugs / Roboflow projects; the official CarDD path is license-gated.
+
+taxonomy:
+  # Canonical class order; the list index is the YOLO class id.
+  # (CarDD official order; reconciled with each source in T1.3.)
+  classes:
+    - dent           # вмятина
+    - scratch        # царапина
+    - crack          # трещина
+    - glass_shatter  # разбитое стекло
+    - lamp_broken    # разбитая фара
+    - tire_flat      # спущенное колесо
+
+paths:
+  raw_dir: data/raw                 # downloaded / extracted sources land here
+  processed_dir: data/processed     # unified YOLO-seg dataset (T1.3 output)
+  yolo_yaml: configs/cardd_yolo.yaml  # generated Ultralytics data.yaml (T1.3)
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  seed: 42
+
+sources:
+  # Primary: official CarDD (license form submitted). Manual placement.
+  cardd_official:
+    kind: manual
+    format: coco
+    archive: data/raw/cardd/CarDD_release.zip
+    url: https://cardd-ustc.github.io/
+    note: >
+      Official CarDD needs a signed license form (already requested). When the
+      download link arrives, drop the archive at data/raw/cardd/CarDD_release.zip
+      and run: python -m autoinspect.data.download --source cardd_official
+
+  # Bootstrap A: CarDD mirror on Kaggle in original COCO format -> convert in T1.3.
+  kaggle_cardd_coco:
+    kind: kaggle
+    format: coco
+    slug: issamjebnouni/cardd
+    dest: data/raw/kaggle_cardd_coco
+
+  # Bootstrap B: CarDD mirror on Kaggle pre-converted to YOLO labels (fastest start).
+  kaggle_cardd_yolo:
+    kind: kaggle
+    format: yolo
+    slug: gabrielfcarvalho/cardd-with-yolo-annotations-images-labels
+    dest: data/raw/kaggle_cardd_yolo
+
+  # Optional fallback: Roboflow Universe. Uses monthly credits — run at most once.
+  roboflow_cardd:
+    kind: roboflow
+    format: yolo
+    workspace: car-damage-detection-cardd
+    project: car-damage-severity-detection-cardd
+    version: 1
+    export_format: yolov8
+    dest: data/raw/roboflow_cardd

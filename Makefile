@@ -5,7 +5,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 
-.PHONY: help venv install install-all lint format test mlflow mlflow-smoke clean
+.PHONY: help venv install install-all install-data data lint format test mlflow mlflow-smoke clean
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -17,9 +17,15 @@ install: venv  ## Install package + dev tools (editable)
 	$(PIP) install -U pip
 	$(PIP) install -e ".[dev]"
 
-install-all: venv  ## Install everything (dev + train + service + monitoring)
+install-all: venv  ## Install everything (dev + train + service + monitoring + data)
 	$(PIP) install -U pip
 	$(PIP) install -e ".[all]"
+
+install-data: venv  ## Install dataset-acquisition deps (kaggle, roboflow)
+	$(PIP) install -e ".[data]"
+
+data:  ## Download a dataset source: make data SRC=<source-key>
+	$(PY) -m autoinspect.data.download --source $(SRC)
 
 lint:  ## Run ruff + black --check
 	$(PY) -m ruff check src tests scripts

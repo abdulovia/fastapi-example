@@ -43,7 +43,12 @@ service = [
 monitoring = [
     "evidently>=0.4",
 ]
-all = ["autoinspect[dev,train,service,monitoring]"]
+data = [
+    "kaggle>=1.6",
+    "roboflow>=1.1",
+    "tqdm>=4.66",
+]
+all = ["autoinspect[dev,train,service,monitoring,data]"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
