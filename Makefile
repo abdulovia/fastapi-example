@@ -5,7 +5,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 
-.PHONY: help venv install install-all install-data data lint format test mlflow mlflow-smoke clean
+.PHONY: help venv install install-all install-data data eda convert train lint format test mlflow mlflow-smoke clean
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -26,6 +26,15 @@ install-data: venv  ## Install dataset-acquisition deps (kaggle, roboflow)
 
 data:  ## Download a dataset source: make data SRC=<source-key>
 	$(PY) -m autoinspect.data.download --source $(SRC)
+
+eda:  ## Run CarDD EDA -> reports/eda/
+	$(PY) -m autoinspect.data.eda
+
+convert:  ## Convert CarDD COCO -> YOLO-seg layout (data/processed/)
+	$(PY) -m autoinspect.data.convert
+
+train:  ## Train baseline YOLO-seg (override: make train ARGS="--epochs 100")
+	$(PY) -m autoinspect.training.train $(ARGS)
 
 lint:  ## Run ruff + black --check
 	$(PY) -m ruff check src tests scripts
