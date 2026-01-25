@@ -51,8 +51,27 @@ Heavy ML / serving dependencies live in optional extras, kept out of the default
 make install-all    # dev + train (torch, ultralytics) + service (fastapi, gradio) + monitoring
 ```
 
-> **GPU note:** the dev machine has an NVIDIA RTX 5050 (Blackwell, sm_120). When installing the
-> `train` extra, a CUDA 12.8+ PyTorch build is required (handled in epic E2).
+> **GPU note:** the dev machine has an NVIDIA RTX 5050 (Blackwell, sm_120), which needs a CUDA 12.8
+> PyTorch build. Install torch from the cu128 index *before* the `train` extra:
+>
+> ```bash
+> pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+> pip install -e ".[train]"
+> ```
+
+## Data & training pipeline
+
+```bash
+make data SRC=kaggle_cardd_coco   # download CarDD (COCO mirror) -> data/raw/
+make eda                          # class balance / object sizes / density -> reports/eda/
+make convert                      # COCO annotations -> YOLO-seg layout -> data/processed/
+make train                        # fine-tune baseline YOLO-seg, log to MLflow
+```
+
+Training is configured in [`configs/train.yaml`](configs/train.yaml) (model, epochs, imgsz, batch,
+seed, …) and overridable on the CLI, e.g. `make train ARGS="--epochs 100 --batch 8"`. Each run logs
+hyperparameters, box/mask mAP (overall + per class), curves, sample predictions and the best
+checkpoint to MLflow.
 
 ## Project layout
 
@@ -79,9 +98,9 @@ reports/        # generated EDA / error-analysis artifacts
 
 | Epic | What | Status |
 |---|---|---|
-| E0 | Project skeleton & tooling (repo, lint/test, MLflow) | 🟡 in progress |
-| E1 | Data: CarDD / fallback, EDA, YOLO-seg format, splits | ⬜ |
-| E2 | Baseline YOLO-seg, experiments, error analysis | ⬜ |
+| E0 | Project skeleton & tooling (repo, lint/test, MLflow) | ✅ done |
+| E1 | Data: CarDD / fallback, EDA, YOLO-seg format, splits | ✅ done |
+| E2 | Baseline YOLO-seg, experiments, error analysis | 🟡 in progress |
 | E3 | Severity, before/after anti-fraud, (stretch) panel | ⬜ |
 | E4 | Inference module, FastAPI, Gradio demo | ⬜ |
 | E5 | Docker, CI, monitoring, reproducible pipeline | ⬜ |
