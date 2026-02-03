@@ -5,7 +5,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 
-.PHONY: help venv install install-all install-data data eda convert train lint format test mlflow mlflow-smoke clean
+.PHONY: help venv install install-all install-data data eda convert train error-analysis lint format test mlflow mlflow-smoke clean
 
 help:  ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -35,6 +35,9 @@ convert:  ## Convert CarDD COCO -> YOLO-seg layout (data/processed/)
 
 train:  ## Train baseline YOLO-seg (override: make train ARGS="--epochs 100")
 	$(PY) -m autoinspect.training.train $(ARGS)
+
+error-analysis:  ## Analyze baseline errors -> reports/errors/
+	$(PY) -m autoinspect.training.error_analysis $(ARGS)
 
 lint:  ## Run ruff + black --check
 	$(PY) -m ruff check src tests scripts
