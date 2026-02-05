@@ -73,6 +73,33 @@ seed, …) and overridable on the CLI, e.g. `make train ARGS="--epochs 100 --bat
 hyperparameters, box/mask mAP (overall + per class), curves, sample predictions and the best
 checkpoint to MLflow.
 
+## Baseline results (E2)
+
+YOLOv8s-seg fine-tuned for 50 epochs on CarDD (imgsz 640, batch 16, seed 42), evaluated on the
+810-image val split and tracked in MLflow (experiment `cardd-seg`):
+
+| metric | box | mask |
+|---|---|---|
+| mAP@50 | 0.751 | 0.735 |
+| mAP@50–95 | 0.595 | 0.561 |
+
+Per-class **mask** mAP@50–95 shows where the model is strong vs weak:
+
+| class | mask mAP@50–95 |
+|---|---|
+| glass shatter | 0.953 |
+| tire flat | 0.916 |
+| lamp broken | 0.749 |
+| dent | 0.296 |
+| scratch | 0.287 |
+| crack | 0.161 |
+
+**Error analysis (T2.3):** large, distinct damage (glass shatter, flat tire, broken lamp) is
+essentially solved; thin / small-area damage (scratch, crack, dent) is the bottleneck — matching the
+EDA small-object finding. Improvement hypotheses (T2.2): higher input resolution / tiling,
+copy-paste & mosaic augmentation for the rare thin classes, class-balanced sampling, and a larger
+backbone. Reproduce with `make error-analysis` (writes to `reports/errors/`).
+
 ## Project layout
 
 ```
