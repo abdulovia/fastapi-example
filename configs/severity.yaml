@@ -1,0 +1,25 @@
+# Severity & indicative repair-cost heuristic (epic E3 / T3.1).
+#
+# NOTE: the cost ranges below are illustrative MVP ASSUMPTIONS for the demo, not
+# real repair quotes. They exist to turn a detection into a business signal; a
+# production system would calibrate them per market / partner.
+
+# Severity is derived from the relative damage area = mask_area / image_area.
+# Upper bounds (fraction of the image): < low -> "low", < medium -> "medium",
+# otherwise "high".
+area_thresholds:
+  low: 0.01      # < 1% of the image area
+  medium: 0.05   # 1-5% -> medium ; > 5% -> high
+
+# Some damage types are serious regardless of size, so floor their severity.
+severity_floor:
+  glass_shatter: medium
+  lamp_broken: medium
+  crack: medium
+  tire_flat: high
+
+# Indicative repair-cost range per severity (assumption; currency-agnostic units).
+cost_ranges:
+  low: [50, 150]
+  medium: [150, 500]
+  high: [500, 1500]
