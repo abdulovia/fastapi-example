@@ -127,8 +127,8 @@ reports/        # generated EDA / error-analysis artifacts
 |---|---|---|
 | E0 | Project skeleton & tooling (repo, lint/test, MLflow) | ✅ done |
 | E1 | Data: CarDD / fallback, EDA, YOLO-seg format, splits | ✅ done |
-| E2 | Baseline YOLO-seg, experiments, error analysis | 🟡 in progress |
-| E3 | Severity, before/after anti-fraud, (stretch) panel | ⬜ |
+| E2 | Baseline YOLO-seg, experiments, error analysis | ✅ baseline + error analysis (tuning deferred) |
+| E3 | Severity, before/after anti-fraud, (stretch) panel | 🟡 in progress |
 | E4 | Inference module, FastAPI, Gradio demo | ⬜ |
 | E5 | Docker, CI, monitoring, reproducible pipeline | ⬜ |
 | E6 | README, demo cases, PDF, deck, CV, letter | ⬜ |
